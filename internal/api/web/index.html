@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>染方助手 · 针织打样三原色配方</title>
+<style>
+:root{
+  --bg:#f4f6f8; --panel:#ffffff; --fg:#1c2733; --muted:#66788a; --line:#e2e8f0;
+  --accent:#0f766e; --accent-fg:#ffffff; --accent-soft:#ccfbf1;
+  --blue:#1d4ed8; --orange:#c2410c; --green:#15803d; --red:#b91c1c;
+  --green-soft:#dcfce7; --red-soft:#fee2e2; --amber-soft:#fef3c7; --amber:#92400e;
+  --shadow:0 1px 3px rgba(15,23,42,.08),0 4px 16px rgba(15,23,42,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f172a; --panel:#16213a; --fg:#e6edf6; --muted:#93a4bd; --line:#283553;
+    --accent:#2dd4bf; --accent-fg:#06281f; --accent-soft:#134e4a;
+    --blue:#60a5fa; --orange:#fb923c; --green:#4ade80; --red:#f87171;
+    --green-soft:#14361f; --red-soft:#3d1d1d; --amber-soft:#3a2f12; --amber:#fcd34d;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--fg);
+  font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+}
+header.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand h1{font-size:20px;margin:0;letter-spacing:.5px}
+.brand .sub{color:var(--muted);font-size:12.5px}
+.status-pill{font-size:12.5px;padding:5px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--muted);box-shadow:var(--shadow)}
+.status-pill.ok{color:var(--green);border-color:color-mix(in srgb,var(--green) 40%,var(--line))}
+.layout{display:grid;grid-template-columns:minmax(320px,390px) 1fr;gap:16px;align-items:start}
+@media (max-width:980px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px}
+.panel h2{font-size:16px;margin:0 0 12px}
+.panel h3{font-size:13.5px;margin:16px 0 8px;color:var(--fg)}
+label.field{display:block;margin-bottom:10px;font-size:13px;color:var(--muted)}
+label.field input,label.field select,textarea,input[type=number],input[type=text]{
+  width:100%;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;
+  background:var(--bg);color:var(--fg);font:inherit;
+}
+textarea{resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.grid2 label.field{margin-bottom:10px}
+button{cursor:pointer;border:none;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;transition:transform .05s ease,opacity .15s}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.primary{background:var(--accent);color:var(--accent-fg);width:100%;padding:12px;font-size:15px;margin-top:6px}
+button.secondary{background:var(--blue);color:#fff}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+button.small{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{margin-top:10px;font-size:13px;border-radius:9px;padding:8px 10px;display:none;white-space:pre-wrap;word-break:break-all}
+.msg.show{display:block}
+.msg.err{background:var(--red-soft);color:var(--red);border:1px solid color-mix(in srgb,var(--red) 35%,transparent)}
+.msg.ok{background:var(--green-soft);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 35%,transparent)}
+.muted{color:var(--muted)}
+details{margin:8px 0;border:1px dashed var(--line);border-radius:9px;padding:8px 10px}
+details summary{cursor:pointer;color:var(--muted);font-size:12.5px}
+.batch-row{display:grid;grid-template-columns:1fr 150px;gap:8px;align-items:center;margin-bottom:8px}
+.batch-row .dname{font-size:13px}
+.batch-row select{margin-top:0}
+.taskhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.taskhead h2{margin:0 0 4px;font-size:18px}
+.badge{font-size:12.5px;font-weight:700;padding:6px 14px;border-radius:999px;white-space:nowrap}
+.badge.open{background:var(--amber-soft);color:var(--amber)}
+.badge.passed{background:var(--green-soft);color:var(--green)}
+.badge.escalated{background:var(--red-soft);color:var(--red)}
+.round{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px;background:color-mix(in srgb,var(--panel) 92%,var(--bg))}
+.round-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.round-head .idx{font-weight:800;font-size:15px}
+.tag{font-size:11.5px;padding:2px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+.tag.rev{background:var(--amber-soft);color:var(--amber)}
+.gate-verdict{margin-left:auto;font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px}
+.gate-verdict.pass{background:var(--green-soft);color:var(--green)}
+.gate-verdict.fail{background:var(--red-soft);color:var(--red)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}
+.light-card{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel)}
+.light-card .lid{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px}
+.light-card .de{font-size:22px;font-weight:800;margin:2px 0}
+.light-card.pass .de{color:var(--green)}
+.light-card.fail .de{color:var(--red)}
+.light-card .lab{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mi-line{font-size:12.5px;margin:4px 0;color:var(--muted)}
+.mi-line b{font-variant-numeric:tabular-nums}
+table.sheet{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0;min-width:760px}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table.sheet th,table.sheet td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.sheet th:first-child,table.sheet td:first-child{text-align:left}
+table.sheet th{background:color-mix(in srgb,var(--accent) 10%,var(--panel));color:var(--fg);font-weight:700;position:sticky;top:0}
+table.sheet tr:last-child td{border-bottom:none}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.bad{background:var(--red-soft);color:var(--red)}
+.chart-box{margin:10px 0}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:4px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+canvas.chart{width:100%;height:230px;display:block}
+.reasons{background:var(--red-soft);border:1px solid color-mix(in srgb,var(--red) 30%,transparent);border-radius:10px;padding:10px 12px;margin:8px 0}
+.reasons h4{margin:0 0 6px;color:var(--red);font-size:13px}
+.reasons ul{margin:0;padding-left:18px}
+.reasons li{margin:3px 0;font-size:12.8px}
+.rationale{background:color-mix(in srgb,var(--accent) 7%,var(--panel));border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:8px 12px;font-size:13px;margin:8px 0}
+details.prompt details{margin:6px 0}
+pre.prompt{max-height:260px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:11.5px;white-space:pre-wrap;word-break:break-all}
+.trial-box{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.trial-box h4{margin:0 0 6px;font-size:13px}
+.actions{display:grid;grid-template-columns:1fr;gap:8px;margin:6px 0 0}
+.actions .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+footer{margin-top:18px;color:var(--muted);font-size:12px;text-align:center}
+.session-pick{display:flex;gap:8px}
+.session-pick select{flex:1}
+.kv{font-size:12.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+.kv b{color:var(--fg);font-weight:600}
+.changes{font-size:12.5px;margin:6px 0}
+.changes .ch{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 8px;margin:2px 4px 2px 0}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--muted);border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>染方助手</h1>
+    <span class="sub">针织染厂打样间 · 三原色配方 / 多光源同色异谱闸口 / 实测曲线折回</span>
+  </div>
+  <div class="status-pill" id="modelStatus">模型状态检测中…</div>
+</header>
+
+<main class="layout">
+  <!-- 左：任务参数 -->
+  <section class="panel" id="controlsPanel">
+    <h2>① 新建打样任务</h2>
+    <label class="field">客户
+      <input type="text" id="customer" placeholder="例如：恒泰服饰">
+    </label>
+    <label class="field">色名
+      <input type="text" id="colorName" placeholder="例如：枣红">
+    </label>
+    <label class="field">客户色样（测色数据）
+      <select id="targetSelect"></select>
+    </label>
+    <details>
+      <summary>没有预置色样？粘贴 35 点反射率（360–700nm @10nm，逗号/空格分隔，0~1）</summary>
+      <textarea id="customR" rows="3" placeholder="0.91, 0.90, 0.88, ... 共 35 个数"></textarea>
+      <div class="row" style="margin-top:6px">
+        <button type="button" class="ghost small" id="useCustomR">改用粘贴光谱</button>
+        <span class="muted" id="customRHint"></span>
+      </div>
+    </details>
+
+    <div class="grid2">
+      <label class="field">浴比 1:
+        <input type="number" id="lr" value="10" min="3" max="30" step="1" list="lrList">
+        <datalist id="lrList"><option>6</option><option>8</option><option>10</option><option>12</option><option>15</option><option>20</option></datalist>
+      </label>
+      <label class="field">温度 ℃
+        <input type="number" id="temp" value="60" min="30" max="110" step="1">
+      </label>
+      <label class="field">投布 kg
+        <input type="number" id="mass" value="100" min="1" step="1">
+      </label>
+    </div>
+
+    <h3>染料批号（进厂批次色差折算）</h3>
+    <div id="batchPickers"></div>
+
+    <details>
+      <summary>闸口阈值（默认 ΔE00≤1.50，MI≤1.00）</summary>
+      <div class="grid2" style="grid-template-columns:1fr 1fr">
+        <label class="field">ΔE 限值<input type="number" id="maxDE" value="1.5" step="0.1" min="0.1"></label>
+        <label class="field">MI 限值<input type="number" id="maxMI" value="1.0" step="0.1" min="0.1"></label>
+      </div>
+    </details>
+
+    <button class="primary" id="createBtn">创建任务并生成首轮配方</button>
+    <div class="msg" id="createMsg"></div>
+
+    <h3 style="margin-top:18px">最近任务</h3>
+    <div class="session-pick">
+      <select id="sessionList"></select>
+      <button class="ghost small" id="openSessionBtn">打开</button>
+    </div>
+  </section>
+
+  <!-- 右：工作台 -->
+  <section class="panel" id="workspace" hidden>
+    <div class="taskhead">
+      <div>
+        <h2 id="taskTitle"></h2>
+        <div class="kv" id="taskMeta"></div>
+      </div>
+      <span class="badge open" id="statusBadge"></span>
+    </div>
+
+    <div id="rounds"></div>
+
+    <div class="actions panel" style="box-shadow:none;background:var(--bg);border-style:dashed">
+      <label class="field" style="margin-bottom:6px">复样反馈：录入分光仪实测反射率（35 点；留空时点右侧按钮用本轮预测光谱做数字孪生模拟）</label>
+      <textarea id="trialR" rows="2" placeholder="粘贴复样实测 35 点反射率…"></textarea>
+      <input type="text" id="trialNote" placeholder="备注 / 本轮人工实际改动（会随下一轮带给模型）" style="margin-top:6px">
+      <div class="btnrow" style="margin-top:8px">
+        <button class="secondary" id="recordTrialBtn">② 录入实测复样</button>
+        <button class="ghost" id="simTrialBtn">用预测光谱模拟复样</button>
+        <input type="text" id="reviseNote" placeholder="给模型的本轮指令（可选，如：A 光下偏红，重点压红）" style="flex:1;min-width:220px">
+        <button class="primary" id="reviseBtn" style="width:auto;padding:9px 18px">③ 带历史发起复样修订</button>
+      </div>
+      <div class="msg" id="actionMsg"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  全部计算在本机完成，无外网依赖 · 颜色内核：CIE Lab / CIEDE2000 / D65·TL84·A 多光源 / Kubelka–Munk ·
+  模型协议：OpenAI 兼容（默认对接本地假应答 :8099，可换 Ollama/llama.cpp）
+</footer>
+
+<script>
+"use strict";
+const LIGHT_META = {
+  D65:{name:"D65 日光", color:"#1d4ed8"},
+  TL84:{name:"TL84 日光灯", color:"#7c3aed"},
+  A:{name:"A 橱窗暖光", color:"#c2410c"}
+};
+let catalog = null, health = null, session = null;
+
+const $ = (id)=>document.getElementById(id);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function f2(x){return (x==null||isNaN(x))?"—":Number(x).toFixed(2);}
+function f3(x){return (x==null||isNaN(x))?"—":Number(x).toFixed(3);}
+function pct(x){return (x==null||isNaN(x))?"—":(x*100).toFixed(1)+"%";}
+
+async function api(path, opts={}){
+  const res = await fetch(path, {headers:{"Content-Type":"application/json"}, ...opts});
+  const text = await res.text();
+  let data=null; try{data=text?JSON.parse(text):null;}catch(e){data={raw:text};}
+  if(!res.ok){ throw new Error((data&&data.error)?data.error:("HTTP "+res.status+" "+text.slice(0,300))); }
+  return data;
+}
+function showMsg(el, text, kind){ el.className = "msg show "+(kind||"err"); el.textContent = text; }
+function clearMsg(el){ el.className="msg"; el.textContent=""; }
+function busy(btn, on, label){ if(on){btn.dataset.label=btn.textContent; btn.disabled=true; btn.innerHTML='<span class="spinner"></span>'+(label||"处理中…");} else {btn.disabled=false; if(btn.dataset.label) btn.textContent=btn.dataset.label;} }
+
+function parseSpectrum(text){
+  const nums = text.split(/[\s,;，；]+/).filter(Boolean).map(Number);
+  if(nums.length!==35) throw new Error("反射率需要正好 35 个数，当前解析到 "+nums.length+" 个");
+  if(nums.some(n=>isNaN(n)||n<0||n>1)) throw new Error("反射率数值必须在 0~1 之间");
+  return nums;
+}
+
+async function init(){
+  try{ health = await api("/api/health"); renderHealth(); }catch(e){ $("modelStatus").textContent="后端未连接"; }
+  try{
+    catalog = await api("/api/catalog");
+    renderTargetSelect(); renderBatchPickers(); loadSessionList();
+  }catch(e){ showMsg($("createMsg"),"加载目录失败："+e.message); }
+  wire();
+}
+function renderHealth(){
+  const el=$("modelStatus");
+  if(!health){el.textContent="模型状态未知";return;}
+  if(health.model_mode==="inprocess"){
+    el.textContent="● 模型：进程内假脑（inprocess）"; el.className="status-pill ok";
+  }else{
+    el.textContent="● 模型服务："+health.model_url; el.className="status-pill ok";
+  }
+}
+function renderTargetSelect(){
+  const sel=$("targetSelect");
+  sel.innerHTML = catalog.targets.map(t=>`<option value="${esc(t.id)}">${esc(t.name)}（${esc(t.id)}）</option>`).join("");
+}
+function renderBatchPickers(){
+  const box=$("batchPickers");
+  box.innerHTML = catalog.dyes.map(d=>`
+    <div class="batch-row">
+      <div class="dname"><b>${esc(d.name)}</b><br><span class="muted" style="font-size:11.5px">${esc(d.color_index||d.primary)} · 系数 ${d.ks_coeff.length} 点</span></div>
+      <select data-dye="${esc(d.id)}">
+        ${d.batches.map(b=>`<option value="${esc(b.id)}">${esc(b.label)}｜力份 ${f2(b.strength)}</option>`).join("")}
+      </select>
+    </div>`).join("");
+}
+async function loadSessionList(){
+  try{
+    const data = await api("/api/sessions");
+    const sel=$("sessionList");
+    sel.innerHTML = (data.sessions||[]).map(s=>`<option value="${esc(s.id)}">${esc(s.id)} · ${esc(s.color_name)} · ${esc(s.status)}</option>`).join("");
+  }catch(e){/* ignore */}
+}
+
+function wire(){
+  $("useCustomR").onclick=()=>{
+    try{ parseSpectrum($("customR").value); $("customRHint").textContent="✓ 已识别 35 点，创建时优先使用"; $("customRHint").style.color="var(--green)"; }
+    catch(e){ $("customRHint").textContent="✗ "+e.message; $("customRHint").style.color="var(--red)"; }
+  };
+  $("createBtn").onclick=createSessionAndGenerate;
+  $("openSessionBtn").onclick=openSelectedSession;
+  $("recordTrialBtn").onclick=()=>recordTrial(false);
+  $("simTrialBtn").onclick=()=>recordTrial(true);
+  $("reviseBtn").onclick=revise;
+}
+
+async function createSessionAndGenerate(){
+  const btn=$("createBtn"); clearMsg($("createMsg")); busy(btn,true,"创建任务并调用模型…");
+  try{
+    let body={
+      customer:$("customer").value.trim(),
+      color_name:$("colorName").value.trim(),
+      target_id:$("targetSelect").value,
+      substrate_id:catalog.substrate.id,
+      liquor_ratio:Number($("lr").value)||10,
+      temp_c:Number($("temp").value)||60,
+      fabric_mass_kg:Number($("mass").value)||100,
+      max_delta_e:Number($("maxDE").value)||1.5,
+      max_mi:Number($("maxMI").value)||1.0,
+      batch_selection:{}
+    };
+    const custom=$("customR").value.trim();
+    if(custom){ body.target_reflectance = parseSpectrum(custom); body.target_id=""; }
+    document.querySelectorAll("#batchPickers select").forEach(sel=>{ body.batch_selection[sel.dataset.dye]=sel.value; });
+
+    session = await api("/api/sessions",{method:"POST",body:JSON.stringify(body)});
+    renderSession();
+    showMsg($("createMsg"),"任务 "+session.id+" 已创建，首轮配方生成中…","ok");
+    await generateRound("首轮");
+    await loadSessionList();
+  }catch(e){ showMsg($("createMsg"),e.message); }
+  finally{ busy(btn,false); }
+}
+
+async function openSelectedSession(){
+  const id=$("sessionList").value; if(!id) return;
+  try{ session = await api("/api/sessions/"+encodeURIComponent(id)); renderSession(); }
+  catch(e){ showMsg($("actionMsg"),e.message); }
+}
+
+async function generateRound(kind){
+  const note=$("reviseNote").value.trim();
+  const r = await api(`/api/sessions/${encodeURIComponent(session.id)}/generate`,{method:"POST",body:JSON.stringify({note})});
+  session = await api("/api/sessions/"+encodeURIComponent(session.id));
+  renderSession();
+  return r.round;
+}
+
+async function revise(){
+  const btn=$("reviseBtn"); clearMsg($("actionMsg")); busy(btn,true,"模型修订中…");
+  try{
+    await generateRound("复样修订");
+    const last=session.rounds[session.rounds.length-1];
+    if(last.report.pass) showMsg($("actionMsg"),`第 ${last.index} 轮闸口全部通过，可出称量单安排打样。`,"ok");
+    else showMsg($("actionMsg"),`第 ${last.index} 轮仍未通过闸口（${last.report.reasons.length} 条原因），可继续录入复样后修订；连续 3 轮未过将标记需人工介入。`);
+  }catch(e){ showMsg($("actionMsg"),"修订失败："+e.message); }
+  finally{ busy(btn,false); }
+}
+
+async function recordTrial(simulated){
+  const btn = simulated?$("simTrialBtn"):$("recordTrialBtn");
+  clearMsg($("actionMsg")); busy(btn,true,"记录复样…");
+  try{
+    const body={note:$("trialNote").value.trim(), simulated};
+    if(!simulated){
+      const txt=$("trialR").value.trim();
+      if(!txt) throw new Error("请粘贴 35 点实测反射率，或点击「用预测光谱模拟复样」");
+      body.reflectance = parseSpectrum(txt);
+    }
+    await api(`/api/sessions/${encodeURIComponent(session.id)}/trial`,{method:"POST",body:JSON.stringify(body)});
+    session = await api("/api/sessions/"+encodeURIComponent(session.id));
+    renderSession();
+    showMsg($("actionMsg"),simulated?"已用本轮预测光谱写入模拟复样结果（数字孪生），可发起修订。":"复样实测已记录，可发起复样修订。","ok");
+  }catch(e){ showMsg($("actionMsg"),e.message); }
+  finally{ busy(btn,false); }
+}
+
+function renderSession(){
+  $("workspace").hidden=false;
+  $("taskTitle").textContent = `${session.color_name} ｜ ${session.customer}`;
+  const stMap={open:["open","进行中"],passed:["passed","闸口通过 · 可出单"],escalated:["escalated","多轮未过 · 需人工/扩染料"]};
+  const [cls,txt]=stMap[session.status]||["open",session.status];
+  const badge=$("statusBadge"); badge.className="badge "+cls; badge.textContent=txt;
+  $("taskMeta").innerHTML = `
+    <span>任务号 <b>${esc(session.id)}</b></span>
+    <span>浴比 <b>1:${session.conditions.liquor_ratio}</b></span>
+    <span>温度 <b>${session.conditions.temp_c}℃</b></span>
+    <span>投布 <b>${session.conditions.fabric_mass_kg}kg</b></span>
+    <span>阈值 ΔE≤${session.gate.max_delta_e} / MI≤${session.gate.max_mi}</span>
+    <span>光源 <b>${(session.gate.lights||[]).map(l=>LIGHT_META[l]?LIGHT_META[l].name:l).join("、")}</b></span>`;
+  const box=$("rounds"); box.innerHTML="";
+  session.rounds.forEach(r=>box.appendChild(renderRound(r)));
+  // 图表在插入后绘制
+  session.rounds.forEach(r=>{
+    const canvas=document.getElementById("chart-"+r.index);
+    if(canvas) drawChart(canvas,[
+      {name:"客户样",color:"#1d4ed8",data:session.target_reflectance},
+      {name:"配方预测",color:"#e8590c",data:r.planned.predicted_reflectance},
+      ...(r.trial?[{name:"复样实测",color:"#15803d",data:r.trial.reflectance}]:[])
+    ]);
+  });
+}
+
+function renderRound(r){
+  const card=document.createElement("article"); card.className="round";
+  const pass=r.report.pass;
+  const trigLabel = r.trigger==="initial"?"首轮初配":"复样修订";
+  const lightCards = r.report.lights.map(l=>`
+    <div class="light-card ${l.pass?"pass":"fail"}">
+      <div class="lid"><span>${esc(l.illuminant_name||l.illuminant)}</span><span class="pill ${l.pass?"ok":"bad"}">${l.pass?"合格":"超标"}</span></div>
+      <div class="de">ΔE ${f2(l.delta_e00)}</div>
+      <div class="lab">样 L${f1(l.target_lab.l)} a${f1(l.target_lab.a)} b${f1(l.target_lab.b)}<br>方 L${f1(l.predicted_lab.l)} a${f1(l.predicted_lab.a)} b${f1(l.predicted_lab.b)}</div>
+    </div>`).join("");
+  const miLines = r.report.metamerism.map(m=>`
+    <div class="mi-line">同色异谱 MI（${esc(m.reference)}→${esc(m.test)}）：
+      <b style="color:${m.pass?"var(--green)":"var(--red)"}">${f2(m.index)}</b> / 限值 ${f2(session.gate.max_mi)}
+      <span class="muted">（未修剪 ΔE ${f2(m.raw_delta_e00)}，主光修剪残差 ${f2(m.primary_trim_residual_delta_e00)}）</span>
+      <span class="pill ${m.pass?"ok":"bad"}">${m.pass?"通过":"超标"}</span></div>`).join("");
+  const rows = r.planned.items.map(it=>`
+    <tr>
+      <td><b>${esc(it.dye_name)}</b><br><span class="muted" style="font-size:11px">${esc(it.dye_id)}</span></td>
+      <td>${esc(it.batch_label)}</td>
+      <td>${f3(it.ref_amount_pct_owf)}</td>
+      <td>${pct(it.uptake_at)}<br><span class="muted">标定 ${pct(it.uptake_ref)}</span></td>
+      <td>${f3(it.uptake_factor)}</td>
+      <td>${f2(it.batch_strength)}</td>
+      <td><b>${f3(it.weigh_pct_owf)}</b></td>
+      <td><b>${f1(it.weigh_grams)} g</b></td>
+    </tr>`).join("");
+  const changes = (r.proposal.changes||[]).map(c=>`<span class="ch"><b>${esc(c.dye_id)}</b> ${esc(c.from)}→${esc(c.to)}${c.reason?(" · "+esc(c.reason)):""}</span>`).join("");
+  const reasons = pass?"":`<div class="reasons"><h4>闸口拦截原因（${r.report.reasons.length}）</h4><ul>${r.report.reasons.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  const trial = r.trial?`
+    <div class="trial-box">
+      <h4>复样实测${r.trial.simulated?'（数字孪生模拟）':''} · ${esc(r.trial.recorded_at||"")}</h4>
+      <div class="cards">${r.trial.lights.map(l=>`
+        <div class="light-card ${l.pass?"pass":"fail"}"><div class="lid"><span>${esc(l.illuminant)}</span><span class="pill ${l.pass?"ok":"bad"}">实测</span></div>
+        <div class="de">${f2(l.delta_e00)}</div></div>`).join("")}</div>
+      ${r.trial.note?`<div class="muted" style="font-size:12.5px">备注：${esc(r.trial.note)}</div>`:""}
+      ${(r.trial.changes||[]).length?`<div class="changes">${r.trial.changes.map(c=>`<span class="ch"><b>${esc(c.dye_id)}</b> ${esc(c.from)}→${esc(c.to)} ${esc(c.reason)}</span>`).join("")}</div>`:""}
+    </div>`:"<div class='trial-box muted' style='font-size:12.5px'>尚未录入该轮实物复样；录入后下一轮提示词将自动带上实测偏差与改动。</div>";
+
+  card.innerHTML = `
+    <div class="round-head">
+      <span class="idx">第 ${r.index} 轮</span>
+      <span class="tag ${r.trigger==="revision"?"rev":""}">${trigLabel}</span>
+      <span class="muted" style="font-size:12px">${esc(r.created_at||"")}</span>
+      <span class="gate-verdict ${pass?"pass":"fail"}">${pass?"✓ 多光源闸口通过":"✕ 闸口未通过"}</span>
+    </div>
+    ${r.operator_note?`<div class="muted" style="font-size:12.5px">本轮指令：${esc(r.operator_note)}</div>`:""}
+    <div class="rationale">${esc(r.proposal.rationale||"")}</div>
+    ${changes?`<div class="changes"><b style="font-size:12.5px">模型声明改动：</b>${changes}</div>`:""}
+    <div class="cards">${lightCards}</div>
+    ${miLines}
+    <div class="chart-box">
+      <div class="legend">
+        <span><i style="background:#1d4ed8"></i>客户色样</span>
+        <span><i style="background:#e8590c"></i>配方预测（折算后正算）</span>
+        ${r.trial?'<span><i style="background:#15803d"></i>复样实测</span>':""}
+        <span class="muted">光谱反射率 R(λ)，360–700nm</span>
+      </div>
+      <canvas class="chart" id="chart-${r.index}"></canvas>
+    </div>
+    ${reasons}
+    <h3 style="margin:10px 0 6px">车间称量单（Go 内核按实测曲线 + 批号折算）</h3>
+    <div class="table-wrap"><table class="sheet">
+      <thead><tr><th>染料</th><th>批号</th><th>模型等效量<br>%owf w0</th><th>工况上染率</th><th>η=U/U₀</th><th>批号力份 s</th><th>实际称量<br>%owf w</th><th>称取量<br>@${session.conditions.fabric_mass_kg}kg</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <div class="muted" style="font-size:11.5px;margin-top:4px">折算关系：w = w0 ÷ (η × s)；克数 = w% × 投布kg × 10。预测光谱由 K/S 加和正算，批号光谱色相偏差已计入配色系数。</div>
+    ${trial}
+    <details class="prompt">
+      <summary>查看本轮发给模型的完整提示词与结构化数据（审计）</summary>
+      <pre class="prompt">${esc(r.prompt||"（未保存）")}</pre>
+    </details>`;
+  return card;
+}
+function f1(x){return x==null||isNaN(x)?"—":Number(x).toFixed(1);}
+
+function drawChart(canvas, series){
+  const dpr = window.devicePixelRatio||1;
+  const W = canvas.clientWidth || 600, H = canvas.clientHeight || 230;
+  canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,H);
+  const padL=46,padR=14,padT=12,padB=26, iw=W-padL-padR, ih=H-padT-padB;
+  const X = wl=>padL+(wl-360)/340*iw;
+  const Y = r=>padT+(1-Math.max(0,Math.min(1,r)))*ih;
+  const cs = getComputedStyle(document.documentElement);
+  const grid = cs.getPropertyValue("--line").trim()||"#e2e8f0";
+  const muted = cs.getPropertyValue("--muted").trim()||"#66788a";
+  ctx.font="10px sans-serif"; ctx.fillStyle=muted; ctx.strokeStyle=grid; ctx.lineWidth=1;
+  [0,0.25,0.5,0.75,1].forEach(r=>{
+    const y=Y(r); ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+    ctx.textAlign="right"; ctx.fillText(r.toFixed(2),padL-5,y+3);
+  });
+  [400,500,600,700].forEach(wl=>{
+    const x=X(wl); ctx.beginPath(); ctx.moveTo(x,padT); ctx.lineTo(x,padT+ih); ctx.stroke();
+    ctx.textAlign="center"; ctx.fillText(wl+"",x,H-8);
+  });
+  ctx.strokeStyle=muted; ctx.beginPath(); ctx.moveTo(padL,padT); ctx.lineTo(padL,padT+ih); ctx.lineTo(W-padR,padT+ih); ctx.stroke();
+  series.forEach(s=>{
+    ctx.beginPath(); ctx.strokeStyle=s.color; ctx.lineWidth=2; ctx.lineJoin="round";
+    s.data.forEach((r,i)=>{ const x=X(360+i*10), y=Y(r); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+    ctx.stroke();
+  });
+}
+
+init();
+</script>
+</body>
+</html>

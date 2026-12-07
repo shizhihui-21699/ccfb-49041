@@ -16,3 +16,17 @@ node_modules/
 __pycache__/
 .venv/
 venv/
+
+# 染方助手运行时会话存储（车间任务与审计数据，不入库）
+var/
+*.tmp
+
+# 编译产物
+/bin/
+/dyeassist-server
+/dyeassist-mockllm
+/dyeassist-demo
+*.test
+
+# 真实校准数据（若另存本地实测目录可按需忽略）
+# data/local.json
